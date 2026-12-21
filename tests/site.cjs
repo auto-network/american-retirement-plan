@@ -53,7 +53,15 @@ async function check(browser, width) {
   // Typical annual wage of $50,000 before economy-wide wage growth.
   assert.deepEqual(await page.evaluate(() => [18,20,30,40,50,60,62].map(a =>
     Math.round(careerWage(50000,a)))), [7881,31978,53174,60606,60504,56243,53042]);
-  assert.equal(await read(page, '#moreAmount'), '$3,450,898');
+  assert.equal(await read(page, '#headlineLabel'), 'Total savings at 65');
+  assert.equal(await read(page, '#matched'), '$3,450,898');
+  assert.equal(await read(page, '#floorBalance'), '$839,988');
+  assert.equal(await read(page, '#moreAmount'), '+$2,610,910');
+  await set(page, '#level', 0);
+  assert.equal(await read(page, '#headlineLabel'), 'Projected balance at 65');
+  assert.equal(await read(page, '#matched'), '$839,988');
+  assert.ok(await page.$eval('#balances', el => el.hidden));
+  await set(page, '#level', 106);
   assert.equal(await page.evaluate(() => employerDeposit(200,200)), 520);
   const checkDelay = async () => {
     const figures = selector => page.$$eval(selector, nodes =>
@@ -105,6 +113,12 @@ async function check(browser, width) {
 
   const star = async () => Boolean(await page.$('#gameTotals .generation svg'));
   assert.ok(await star());
+  for (const [rate, duration] of [[.028, '1 year'], [.026, '2 years']]) {
+    await set(page, '#game-rate_below', rate);
+    for (const section of ['#outcome', '#gameTotals'])
+      assert.equal(await read(page, section + ' .generation'),
+        'A child born in 2027 would pay the transition tax for ' + duration + '.');
+  }
   for (const rate of [.01, .032, .01]) {
     await set(page, '#game-rate_below', rate);
     assert.equal(await star(), rate === .032);

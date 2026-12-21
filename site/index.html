@@ -1029,7 +1029,7 @@ ${prefs}<button id="menuBtn" aria-expanded="false" aria-controls="menu">Explore 
 <div class="key"><div class="label" id="headlineLabel"></div><span id="resultRate"></span></div>
 <div id="matched" class="amount"></div>
 <div id="balances"><div class="key">$10 a week alone<span id="floorBalance"></span></div><div class="bar" id="baseBar"></div>
-<div class="key"><div id="moreLabel"></div><span id="moreAmount"></span></div><div class="bar"></div></div>
+<div class="key">From your contribution and match<span id="moreAmount"></span></div><div class="bar" id="extraBar"></div></div>
 <div class="payments">
 <div class="key">Your monthly benefits with full capital preservation<span id="planMonthly"></span></div>
 <div class="monthlyScale" aria-hidden="true"><div id="planBar"></div><div class="hatch" id="ssBar"></div></div>
@@ -1408,13 +1408,15 @@ $('monthlyDelta').textContent=(delta>0?'+':delta<0?'−':'')+money(Math.abs(delt
 $('monthlyDelta').classList.toggle('negative',delta<0);
 $('planBar').style.width=100*payment/scale+'%';
 $('ssBar').style.width=100*benchmark/scale+'%';
-$('headlineLabel').textContent=(level?'Extra savings at ':'Projected balance at ')+retire;
-$('matched').textContent=money(level?Math.round(total)-Math.round(base):total);
+$('headlineLabel').textContent=(level?'Total savings at ':'Projected balance at ')+retire;
+$('matched').textContent=money(total);
 $('balances').hidden=!level;
+const extra=Math.round(total)-Math.round(base);
+const balanceScale=Math.max(Math.round(base),extra,1);
 $('floorBalance').textContent=money(base);
-$('baseBar').style.width=(100*base/total)+'%';
-$('moreLabel').textContent='With your contribution and match';
-$('moreAmount').textContent=money(total);
+$('baseBar').style.width=(100*Math.round(base)/balanceScale)+'%';
+$('moreAmount').textContent='+'+money(extra);
+$('extraBar').style.width=(100*extra/balanceScale)+'%';
 
  put('resultRate',pc(settings.ret)+' annual return');
  put('yourBars',bars(p.earnings,p.check,p.year));
@@ -1491,6 +1493,10 @@ function pace(){
  put('paceLedger',dl([['Account withdrawals',signed(withdrawals,places)],['Public benefits',signed(support,places)]]));
  put('crossing',(rows[0].income<0?'<p>Starting in '+launch+' reduces payments to current retirees a year sooner.</p>':'')+'<p class="fine">'+spendingText(settings.spending)+'</p>');
 }
+function transitionTaxYears(birth){
+ return r.transition.collect.filter((v,i)=>v>0&&launch+i>=birth+startWork&&launch+i<birth+retire).length;
+}
+function years(n){return n+(n===1?' year':' years')}
 function generation(){
  const t=r.transition,first=launch+startWork;
  const earned=t.sunset!=null && t.sunset<first && t.debt.at(-1)<=0;
@@ -1499,8 +1505,7 @@ function generation(){
  const message=earned?birth+' would start work after the tax ends.':
   !t.sunset?(t.collect.some(x=>x>0)?'Transition taxes would fall short of the cost.':'The Treasury would borrow the full cost of the transition.'):
   !settings.rate_below?'In '+first+', when children born in '+launch+' turn '+startWork+', the transition tax would apply only above the wage cap.':
-  t.sunset===first?birth+' would pay the transition tax only in '+first+', at age '+startWork+'.':
-  birth+' would pay the transition tax from '+first+' through '+Math.min(launch+retire-1,t.sunset)+'.';
+  birth+' would pay the transition tax for '+years(transitionTaxYears(launch))+'.';
  return '<div class="generation">'+(earned?star:'')+'<span>'+message+'</span></div>';
 }
 function legacySeries(){
@@ -1537,9 +1542,7 @@ function delay(){
    $(id).classList.toggle('bad',amount>0);
   }
  }
- const t=r.transition, birth=new Date().getFullYear(), first=birth+startWork;
- const years=n=>n+(n===1?' year':' years');
- const work=t.collect.filter((v,i)=>v>0&&launch+i>=first&&launch+i<birth+retire).length;
+ const t=r.transition, work=transitionTaxYears(new Date().getFullYear());
  const duration=t.sunset?'the transition would take about '+years(t.sunset-launch+1)+' to pay off.':'the transition would still be unpaid in '+end+'.';
  const child=!work?'would never pay a penny in transition taxes.':
    settings.rate_below?'would pay transition taxes for '+years(work)+'.':
@@ -2172,7 +2175,7 @@ function syncRail(){
   set('rail-'+k,node.value,label);
  }
  put('railBasis',worker?'Balance at age '+retire:usd(bonus)+' at birth + '+usd(week)+' a week to age '+retire);
- put('railBalance',$(worker?'moreAmount':'childBalance').textContent);
+ put('railBalance',$(worker?'matched':'childBalance').textContent);
  put('railIncome',worker?fact('Monthly gains after inflation',p.income):'');
  put('railPay','<div class="measure">'+(age<startWork?'From age '+startWork+' at':'At')+' your typical wage</div>'+fact('Your weekly deposit',p.mine)+fact('Employer’s weekly deposit',p.match)+(choice<1?fact('Extra weekly pay before tax',p.free):''));
  put('railSavings',nationalCash(at(r.accounts.at(-1).balance,end)));
