@@ -35,6 +35,50 @@ async function open(browser, width, url, body = html) {
   return page;
 }
 
+// A drag can produce many inputs, but only its final value needs a projection.
+async function checkSliders(browser, width) {
+  const page = await open(browser, width, home + '#top');
+  await page.evaluate(() => {
+    const original = recalc;
+    window.refreshes = 0;
+    recalc = () => { window.refreshes++; original(); };
+  });
+  await page.click('#dollarLink');
+  await page.focus('#dollarInfl');
+  for (let i=0; i<3; i++) await page.keyboard.down('ArrowRight');
+  assert.equal(await page.evaluate(() => window.refreshes), 0);
+  await page.keyboard.up('ArrowRight');
+  assert.equal(await page.evaluate(() => window.refreshes), 1);
+  await page.click('#dollarDialog button');
+  const inputs = await page.evaluate(() => {
+    const misses = [];
+    for (const el of document.querySelectorAll('input[type=range]')) {
+      const output = document.getElementById(el.id === 'year' ? 'chosen' : 'v-' + el.id);
+      const initial = el.value, label = output.textContent;
+      if (initial === el.max) el.stepDown(); else el.stepUp();
+      el.dispatchEvent(new Event('input', {bubbles:true}));
+      if (output.textContent === label) misses.push(el.id);
+      el.value = initial;
+      el.dispatchEvent(new Event('input', {bubbles:true}));
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+    return [misses, window.refreshes];
+  });
+  assert.deepEqual(inputs, [[], 1]);
+  await page.$eval('#game-infl', el => {
+    el.value = '0.03';
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+  for (const id of ['infl','game-infl','rail-infl','dollarInfl'])
+    assert.equal(await read(page, '#v-' + id), '3%');
+  assert.equal(await page.evaluate(() => window.refreshes), 1);
+  await page.$eval('#game-infl', el => el.dispatchEvent(new Event('change', {bubbles:true})));
+  assert.equal(await page.evaluate(() => window.refreshes), 2);
+  assert.equal(await read(page, '#childBalance'), '$615,202');
+  await page.browserContext().close();
+  console.log(width + 'px passed live slider labels and release-only projections');
+}
+
 async function check(browser, width) {
   const page = await open(browser, width, home + '?age=42&wage=110000&junk=unrelated#retirement');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -171,7 +215,10 @@ async function check(browser, width) {
   const browser = await puppeteer.launch({executablePath:process.env.CHROME || '/usr/bin/google-chrome',
     args:process.env.CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : []});
   try {
-    for (const width of [390,1366]) await check(browser,width);
+    for (const width of [390,1366]) {
+      await checkSliders(browser,width);
+      await check(browser,width);
+    }
   } finally {
     await browser.close();
     fs.rmSync(temp, {recursive:true, force:true});

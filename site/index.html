@@ -561,7 +561,7 @@ body:has(#wealth) #figure{font-size:min(4.23vw,58px)}
 #history{font-size:14px;color:var(--soft);margin-top:10px}
 #history a{color:inherit}
 #compound .label{margin-top:26px;font-weight:600}
-#childBalance{font:550 clamp(42px,5vw,76px)/1.2 var(--ink);letter-spacing:-.04em}
+#childBalance{font:550 min(clamp(42px,5vw,76px),14cqi)/1.2 var(--ink);letter-spacing:-.04em}
 #retirement{scroll-margin-top:83px;padding-top:clamp(28px,6vh,68px);min-height:calc(100svh - 68px);border-top:1px solid var(--light)}
 @media(max-width:800px){#retirement{scroll-margin-top:56px;padding-top:24px;min-height:calc(100svh - 55px)}}
 @media(min-width:801px) and (max-height:800px){#retirement{scroll-margin-top:69px}}
@@ -585,7 +585,7 @@ body:has(#compound) header{position:sticky;top:0;z-index:1;background:var(--pape
  #story:has(#incomeAnswer) .art{display:none}
  #story:has(#incomeAnswer) #retirement{padding:0;border-top:0}
  #story:has(#incomeAnswer) h2{font-size:clamp(22px,1.87vw,29px)}
- #story:has(#incomeAnswer) #childBalance{font-size:clamp(46px,4.4vw,70px)}
+ #story:has(#incomeAnswer) #childBalance{font-size:min(clamp(46px,4.4vw,70px),14cqi)}
 }
 @media(max-width:960px){
  #story:has(#incomeAnswer) #compound{padding-block:6px 24px}
@@ -663,6 +663,9 @@ body:has(#compound) header{position:sticky;top:0;z-index:1;background:var(--pape
 
 }
 
+.balanceLine{display:flex;align-items:baseline;gap:clamp(8px,1vw,15px);container-type:inline-size}
+#dollarLink{padding:0;min-height:44px;margin-bottom:-7px;border:0;background:none;cursor:pointer;white-space:nowrap;color:var(--soft);font:550 clamp(13px,4cqi,16px)/1.3 var(--body);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#dollarLink:hover{color:var(--rust)}
 }
 /* Allow wider fallback fonts. */
 @media(min-width:1101px){#home .hero h1{font-size:min(5vw,77px)}}
@@ -776,6 +779,28 @@ body:has(#compound) header{position:sticky;top:0;z-index:1;background:var(--pape
 @container(max-width:460px){
  #fund #heat tbody td{font-size:clamp(12px,calc(12px + (var(--alpha) - .14) * 2.5px),13px)}
 }
+#dollarDialog{width:min(450px,92vw);margin:auto;padding:clamp(20px,5vw,32px);background:var(--paper);color:var(--ink);border:0;box-shadow:0 12px 60px #062c2633;font-size:16px}
+#dollarDialog::backdrop{background:rgb(5 35 29 / 30%)}
+#dollarDialog h2{font-size:clamp(26px,6vw,32px);max-width:none}
+#dollarDialog p{margin:14px 0 22px;line-height:1.48}
+#dollarDialog output{font-size:21px;color:#965516}
+#dollarDialog .pref{justify-content:space-between;min-height:52px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px;font-weight:580}
+#dollarDialog #dollarDetail{min-height:3lh;font-size:14px;margin:4px 0 18px}
+#dollarDialog button{width:100%;text-align:center;font-weight:640;background:var(--ink);color:white;border-radius:28px;padding:12px}
+#dollarDialog button:hover{background:var(--blue)}
+@media(max-width:600px){
+ #dollarDialog{width:100%;max-width:none;margin:auto 0 0;padding:24px 20px max(24px,env(safe-area-inset-bottom));font-size:clamp(15px,4.1vw,16px)}
+ #dollarDialog p{margin:14px 0 18px}
+ #dollarDialog .pref{font-size:clamp(14px,4vw,16px);margin:9px 0 0;gap:6px}
+}
+@media(max-width:600px) and (max-height:640px){
+ #dollarDialog{padding:12px 16px max(12px,env(safe-area-inset-bottom))}
+ #dollarDialog p{margin:8px 0;line-height:1.35}
+ #dollarDialog .pref{margin-top:4px;padding-top:4px;min-height:44px}
+ #dollarDialog #dollarDetail{margin:2px 0 12px}
+}
+@media(min-width:601px) and (max-width:960px){#dollarDialog{margin-bottom:4vh}}
+@media(min-width:961px){#dollarDialog{margin-right:max(4vw,calc(27vw - 225px))}}
 </style></head><body><div id="paper"></div>
 <script id="inputs" type="application/json">{{inputs.json}}</script>
 <script id="initial" type="application/json">null</script>
@@ -972,6 +997,14 @@ ${prefs}<button id="menuBtn" aria-expanded="false" aria-controls="menu">Explore 
 <label class="pref"><input id="real" type="checkbox" role="switch"><span>Show future amounts in real ${launch} dollars</span></label>
 <label class="rulePicker">Retirement withdrawals<select id="spending">${ruleOptions}</select></label>
 <p class="fine" id="ruleSummary"></p><a class="text" href="#withdrawals">Compare withdrawal rules ↗</a></dialog>
+<dialog id="dollarDialog" aria-labelledby="dollarTitle" aria-describedby="dollarHelp">
+<h2 id="dollarTitle">How are dollar amounts displayed?</h2>
+<p id="dollarHelp">You can view future amounts in ${launch} dollars, adjusted for inflation, or in future dollars, without adjusting for inflation.</p>
+${dial('infl','dollarInfl')}
+<label class="pref">Show amounts in ${launch} dollars<input id="dollarReal" type="checkbox" role="switch" aria-describedby="dollarDetail"></label>
+<p id="dollarDetail"></p>
+<form method="dialog"><button type="submit">Close</button></form>
+</dialog>
 <main>
 <div class="overview" id="home"><div class="wrap hero">
 <div class="intro"><div class="eyebrow">A proposal for Social Security</div>
@@ -998,7 +1031,7 @@ ${prefs}<button id="menuBtn" aria-expanded="false" aria-controls="menu">Explore 
 </div>
 <p id="history" class="fine">With dividends reinvested, the <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" target="_blank" rel="noopener noreferrer">S&amp;P 500</a> averaged ${pc(historyRate)} a year from ${historyStart+1} through ${historyEnd}. Future returns may differ.</p>
 <div class="label">Projected balance at age ${retire}</div>
-<div id="childBalance"></div>
+<div class="balanceLine"><div id="childBalance"></div><button type="button" id="dollarLink" aria-haspopup="dialog" aria-controls="dollarDialog"></button></div>
 </div>
 
 </div>
@@ -1378,6 +1411,7 @@ function first(){
  drawWages(a);
 
  put('childBalance',usd(values.at(-1)));
+ put('dollarLink',real2027?'('+launch+' Dollars)':'(Future Dollars)');
  put('childChecks','<div class="pair equal"><div><p>The child’s '+usd(bonus)+' seed and '+usd(week)+' a week grow to '+usd(values.at(-1))+' at age '+retire+'.</p><p>'+incomeMethod()+'</p></div><div><div class="label">Monthly income at age '+retire+personalBasis()+'</div>'+bars(a.earnings,a.check,a.year)+'<p class="fine">Social Security assumes a full career at '+usd(50000)+' a year in today’s dollars.</p></div></div>')
 }
 const perWeek=x=>'$'+fmt(+(x/52).toFixed(8),2), pctWorker=x=>fmt(+(x*100).toFixed(2),Math.abs(x*1000-Math.round(x*1000))<1e-6?1:2)+'%';
@@ -1607,15 +1641,15 @@ function assets(ratio=settings.wealth_per_dollar){
  put('loss','<div class="subhead">U.S. totals · '+presentLabel+'</div>'+dl([['Benefits without an asset test',large(present(V.owed))],['Benefits after the test',large(present(V.benefits))],['Opening deposits',large(present(V.seeds))],['Total transition cost',large(present(V.cost))]])+'')
 }
 // Keep the linked controls responsive. Run the national projections on change.
-const deferredKeys=['rate_below','rate','wealth_per_dollar','ret'];
 function projectionKey(id){
  const key=keyFor(id.replace(/^(rail|ex)-/,''));
  return key==='returnTest'?'ret':key;
 }
 function previewProjection(key,value){
  const label=defs[key][4](value);
- const ids=key==='ret'?['returnTest','returnNation','game-ret','rail-ret','rail-returnTest','ex-returnTest']:[key,'game-'+key,'rail-'+key];
- for(const id of ids)if($(id))set(id,value,label);
+ for(const slider of document.querySelectorAll('input[type=range]')){
+  if(projectionKey(slider.id)===key)set(slider.id,value,label);
+ }
  if(key==='wealth_per_dollar')assets(value);
 }
 function paymentSchedule(){
@@ -1912,7 +1946,11 @@ svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))scrub(e)};
 function paint(){
  $('spending').value=settings.spending;put('ruleSummary',spendingText(settings.spending));
 
- $('real').checked=real2027;
+ $('real').checked=$('dollarReal').checked=real2027;
+ $('dollarDetail').textContent=real2027
+  ? 'Real '+launch+' dollars show your future balance adjusted for inflation, so you can see what it would buy at today’s prices.'
+  : 'Future dollars show your balance without adjusting for inflation. It’s harder to judge what that buys if milk costs $10 a gallon.';
+ set('dollarInfl',settings.infl,pc(settings.infl));
  for(const [key,band] of [['rate','above'],['rate_below','up to']]){
   for(const prefix of ['','game-','rail-']){
    const control=$(prefix+key);
@@ -1935,7 +1973,7 @@ const actions={
  focusYear:v=>{focusYear=v;coverage()},recipient:v=>{recipient=v;who()},paceYear:v=>{paceYear=v;pace()},publicYear:v=>{publicYear=v;receipts()},financeYear:v=>{financeYear=v;borrowing()},
  age:v=>{age=v;profileView()},wage:v=>{wage=v;profileView()},level:v=>{choice=v/ticks;profileView()},death:v=>{death=v}
 };
-const alias={returnNation:'ret',choose:'takeup'};
+const alias={returnNation:'ret',choose:'takeup',dollarInfl:'infl',dollarReal:'real'};
 function stay(node,work){
  if(railInput){
   const topic=screens.map($).findLast(n=>n.getBoundingClientRect().top<=100);
@@ -2240,31 +2278,47 @@ document.addEventListener('input',e=>{
  if(id==='firstRule'||id==='otherRule'){explore();return}
  if(node.type==='range'){
   const key=projectionKey(id);
-  if(deferredKeys.includes(key)){previewProjection(key,v);return}
+  if(Object.hasOwn(defs,key)){previewProjection(key,v);return}
  }
  if(id.startsWith('ex-')){actions[id.slice(3)](v);explore();return}
  if(id==='spending'){if(exploring)$('firstRule').value=node.value;change(id,node.value);return}
  if(id==='seed_launch'){stay(node,()=>change(id,node.checked));return}
  if(id==='name'){put('delivery','');$('activeName').textContent=clean(node.value);return}
- if(id==='real'){
+ if(id==='real'||id==='dollarReal'){
   real2027=node.checked;put('delivery','');
   const target=screens.map($).filter(el=>el.getBoundingClientRect().top<=90).at(-1);
   stay(target||$('top'),paint);return
  }
  if(node.type!=='range'||id==='year')return;
- stay(node,()=>{if(actions[id])actions[id](v);else change(alias[id]||id.replace(/^game-/,''),v)})
+ stay(node,()=>actions[id](v))
  });
  document.addEventListener('input',e=>{
   if(personalKeys.includes(e.target.id.replace(/^ex-/,'')))syncRail()
  });
- document.addEventListener('change',e=>{
+ // Browsers fire change on every repeated arrow key. Commit once on release.
+ let heldSlider;
+ document.addEventListener('keydown',e=>{
+  if(e.target.type==='range' && Object.hasOwn(defs,projectionKey(e.target.id)) &&
+     /^(Arrow(Left|Right|Up|Down)|PageUp|PageDown|Home|End)$/.test(e.key))heldSlider=e.target;
+ });
+ function releaseKey(e){
+  if(e.target!==heldSlider)return;
+  heldSlider=null;
+  commit(e)
+ }
+ document.addEventListener('keyup',releaseKey);
+ document.addEventListener('focusout',releaseKey);
+ function commit(e){
   const node=e.target,key=projectionKey(node.id);
-  if(deferredKeys.includes(key) && +node.value!==settings[key]){
+  if(node===heldSlider)return;
+  if(node.type==='range' && Object.hasOwn(defs,key)){
+   if(Math.abs(+node.value-sliderValue(key))<1e-10)return;
    railInput=node.closest('#rail')!==null;
    try{stay(node,()=>change(key,+node.value))}finally{railInput=false}
   }
   commitChoice(e)
- });
+ }
+ document.addEventListener('change',commit);
  document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
  if(link){const dest=$(link.hash.slice(1));if(dest?.tagName==='DETAILS')dest.open=true}
@@ -2272,6 +2326,15 @@ document.addEventListener('input',e=>{
  if(button?.id==='menuBtn'){menu($('menu').hidden);return}
  menu(false);
  if(!button)return;
+ if(button.id==='dollarLink'){
+  const dialog=$('dollarDialog');
+  dialog.showModal();
+  if(innerWidth<=960){
+   const overlap=button.getBoundingClientRect().bottom+16-dialog.getBoundingClientRect().top;
+   if(overlap>0)scrollBy({top:overlap,behavior:'instant'})
+  }
+  return
+ }
  if(button.classList.contains('preferences')){$('prefs').showModal();return}
  if(key)stay(button,()=>{
 
@@ -2289,7 +2352,7 @@ document.addEventListener('input',e=>{
   if(!$('menu').hidden&&!e.target.closest('#menuBtn,#menu'))menu(false)
  });
  document.addEventListener('keydown',e=>{
- if($('prefs').open||exploring)return;
+ if($('prefs').open||$('dollarDialog').open||exploring)return;
  if(e.key==='Escape'){if(!$('menu').hidden){menu(false);$('menuBtn').focus()}else if(presenting)toggleShow()}
  if(!presenting||e.target.closest('input,textarea,select,summary'))return;
  if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)
