@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: production
   cancel-in-progress: false
 
 jobs:
@@ -31,18 +31,8 @@ jobs:
           CHROME: /usr/bin/google-chrome
           CHROME_NO_SANDBOX: '1'
       - run: sha256sum dist/index.html
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist
-  publish:
-    needs: verify
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.release.outputs.page_url }}
-    steps:
-      - id: release
-        uses: actions/deploy-pages@v4
+      - name: Publish the verified calculator
+        run: node deploy.mjs
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

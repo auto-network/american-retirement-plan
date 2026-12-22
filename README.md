@@ -44,11 +44,15 @@ bash tests/models.sh
 npm test
 ```
 
-The calculation checks compare `model/model.py` with `model/site/model.js`. The audit in `audit/finance.py` reconstructs the cash flows and writes `audit/finance.json`. The browser checks use the built HTML. The manual Pages workflow runs both suites before deploying only `dist/` from `main`.
+The calculation checks compare `model/model.py` with `model/site/model.js`. The audit in `audit/finance.py` reconstructs the cash flows and writes `audit/finance.json`. The browser checks use the built HTML. The manual GitHub workflow runs the checks on main and publishes the built page with worker.mjs to Cloudflare Workers. It requires the CLOUDFLARE_ACCOUNT_ID variable and CLOUDFLARE_API_TOKEN secret.
 
 ## Privacy and sharing
 
-The calculator uses browser session storage. It sets no cookies and loads no analytics or third-party resources. A shared link includes the plan name, national settings and dollar preference. It leaves out the personal wage, age and contribution controls. Choose a public name for the plan. Anyone with the link can read it, and the web host receives the URL when someone opens it. [GitHub Pages logs visitor IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+The calculator uses browser session storage. It sets no cookies and loads no tracking scripts. Shared links omit your personal wage, age and contribution. The national settings and dollar preference follow the # in new links and stay in the browser. Older links send the plan settings in the query string.
+
+Choose a public plan name. The host receives it and includes it in the page title and social previews. Anyone with the link can read the plan. Sharing services may cache previews.
+
+The Worker has request logging and tracing disabled. It stores no plan names, settings or visitor identifiers. We count requests by day, including repeat visits and preview crawlers. Cloudflare may record IP addresses in [security events](https://developers.cloudflare.com/waf/analytics/security-events/).
 
 ## License
 

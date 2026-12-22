@@ -177,12 +177,15 @@ async function check(browser, width) {
   await page.$eval('#share', el => el.click());
   const link = new URL(await page.$eval('#sharelink', el => el.value));
   assert.equal(link.origin + link.pathname, home);
-  assert.equal(link.hash, '#game');
-  assert.deepEqual([...link.searchParams.keys()], ['plan']);
-  const plan = new URLSearchParams(link.searchParams.get('plan'));
+  assert.ok(link.hash.startsWith('#game?'));
+  assert.deepEqual([...link.searchParams], [['name','Family + friends']]);
+  const plan = new URLSearchParams(link.hash.slice(6));
   assert.deepEqual([...plan.keys()].sort(),
-    'budget cap growth infl name rate rate_below ret seed_launch spending takeup wealth_per_dollar year'.split(' '));
-  assert.equal(plan.get('name'), 'Family + friends');
+    'budget cap growth infl rate rate_below ret seed_launch spending takeup wealth_per_dollar year'.split(' '));
+  const legacy = new URL(home);
+  plan.set('name',link.searchParams.get('name'));
+  legacy.searchParams.set('plan',plan);
+  legacy.hash='game';
   const results = await read(page, '#gameTotals');
   const client = await page.createCDPSession();
   await client.send('Page.setDownloadBehavior', {behavior:'allow', downloadPath:temp});
@@ -193,7 +196,7 @@ async function check(browser, width) {
   assert.deepEqual(await page.cookies(), []);
   await page.browserContext().close();
 
-  for (const url of [link.href, pathToFileURL(saved).href]) {
+  for (const url of [link.href, legacy.href, pathToFileURL(saved).href]) {
     const recipient = await open(browser, width, url);
     assert.equal(await read(recipient, '#gameTotals'), results);
     assert.deepEqual(await recipient.evaluate(() => ['age','wage','name','game-rate_below','real']
