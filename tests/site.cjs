@@ -44,7 +44,9 @@ async function checkSliders(browser, width) {
     recalc = () => { window.refreshes++; original(); };
   });
   await page.click('#dollarLink');
-  await page.focus('#dollarInfl');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'dollarTitle');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'dollarInfl');
   for (let i=0; i<3; i++) await page.keyboard.down('ArrowRight');
   assert.equal(await page.evaluate(() => window.refreshes), 0);
   await page.keyboard.up('ArrowRight');
