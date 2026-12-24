@@ -44,7 +44,7 @@ bash tests/models.sh
 npm test
 ```
 
-The calculation checks compare `model/model.py` with `model/site/model.js`. The audit in `audit/finance.py` reconstructs the cash flows and writes `audit/finance.json`. The browser checks use the built HTML. The manual GitHub workflow runs the checks on main and publishes the built page with worker.mjs to Cloudflare Workers. It requires the CLOUDFLARE_ACCOUNT_ID variable and CLOUDFLARE_API_TOKEN secret.
+The calculation checks compare `model/model.py` with `model/site/model.js`. The audit in `audit/finance.py` reconstructs the cash flows and writes `audit/finance.json`. The browser checks use the built HTML. The manual GitHub workflow runs the checks on main and publishes the built page with worker.mjs to Cloudflare Workers. It requires the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_D1_DATABASE_ID variables and the CLOUDFLARE_API_TOKEN secret. Before the first deployment, run [traffic.sql](traffic.sql) in the D1 database to create the table for daily totals.
 
 ## Privacy and sharing
 
@@ -52,7 +52,7 @@ The calculator uses browser session storage. It sets no cookies and loads no tra
 
 Choose a public plan name. The host receives it and includes it in the page title and social previews. Anyone with the link can read the plan. Sharing services may cache previews.
 
-The Worker has request logging and tracing disabled. It stores no plan names, settings or visitor identifiers. We count requests by day, including repeat visits and preview crawlers. Cloudflare may record IP addresses in [security events](https://developers.cloudflare.com/waf/analytics/security-events/).
+The Worker has request logging and tracing disabled. We count daily page requests, named links, preview requests and X referrals without saving visitor identifiers, IP addresses, plan names, settings, full links or referrers. Cloudflare may record IP addresses in [security events](https://developers.cloudflare.com/waf/analytics/security-events/).
 
 ## License
 

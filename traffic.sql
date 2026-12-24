@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS daily (
+  day TEXT PRIMARY KEY,
+  browsers INTEGER NOT NULL,
+  named INTEGER NOT NULL,
+  from_x INTEGER NOT NULL,
+  x_previews INTEGER NOT NULL,
+  other_previews INTEGER NOT NULL,
+  automated INTEGER NOT NULL,
+  unknown INTEGER NOT NULL
+) WITHOUT ROWID;

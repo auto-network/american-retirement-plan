@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/worker.mjs && node tests/site.cjs"
+    "test": "node tests/worker.mjs && node --experimental-sqlite tests/traffic.mjs && node tests/site.cjs"
   },
   "devDependencies": {
     "puppeteer-core": "23.11.1"
